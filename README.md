@@ -97,7 +97,8 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-5. Revisar el archivo `.env` (ya viene listo para la evaluacion).
+5. Crear el archivo `.env` con los valores del archivo `.env.pdf`
+   (el `.env` no se sube al repo porque tiene datos sensibles).
 
 6. Crear y aplicar migraciones:
 

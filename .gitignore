@@ -14,5 +14,6 @@ db.sqlite3
 # estaticos generados con collectstatic
 staticfiles/
 
-# Nota Eva 2: el archivo .env SI se sube al repo porque la evaluacion lo pide.
-# Por eso no esta en este .gitignore.
+# Variables de entorno con datos sensibles, no se suben al repo.
+# Para la entrega se usa el archivo .env.pdf
+.env
