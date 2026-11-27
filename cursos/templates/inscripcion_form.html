@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block titulo %}{% if object %}Editar inscripcion{% else %}Nueva inscripcion{% endif %} - Plataforma de Cursos Online{% endblock %}
+{% block contenido %}
+<div class="cuadro">
+    <h2>{% if object %}Editar inscripcion{% else %}Nueva inscripcion{% endif %}</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button class="btn" type="submit">Guardar</button>
+        <a class="btn" href="{% url 'web_inscripcion_list' %}">Cancelar</a>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block titulo %}Eliminar curso - Plataforma de Cursos Online{% endblock %}
+{% block contenido %}
+<div class="cuadro">
+    <h2>Eliminar curso</h2>
+    <p>¿Seguro que quieres eliminar el curso "{{ curso.titulo }}"?</p>
+    <br>
+    <form method="post">
+        {% csrf_token %}
+        <button class="btn btn-peligro" type="submit">Si, eliminar</button>
+        <a class="btn" href="{% url 'web_curso_detail' curso.pk %}">Cancelar</a>
+    </form>
+</div>
+{% endblock %}

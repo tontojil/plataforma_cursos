@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block titulo %}Eliminar inscripcion - Plataforma de Cursos Online{% endblock %}
+{% block contenido %}
+<div class="cuadro">
+    <h2>Eliminar inscripcion</h2>
+    <p>¿Seguro que quieres eliminar la inscripcion de "{{ inscripcion.estudiante.nombre }}" en "{{ inscripcion.curso.titulo }}"?</p>
+    <br>
+    <form method="post">
+        {% csrf_token %}
+        <button class="btn btn-peligro" type="submit">Si, eliminar</button>
+        <a class="btn" href="{% url 'web_inscripcion_detail' inscripcion.pk %}">Cancelar</a>
+    </form>
+</div>
+{% endblock %}

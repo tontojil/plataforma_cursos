@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block titulo %}Detalle instructor - Plataforma de Cursos Online{% endblock %}
+{% block contenido %}
+<div class="cuadro">
+    <h2>{{ instructor.nombre }}</h2>
+    <p><strong>Email:</strong> {{ instructor.email }}</p>
+    <p><strong>Especialidad:</strong> {{ instructor.especialidad }}</p>
+    <br>
+    <a class="btn" href="{% url 'web_instructor_update' instructor.pk %}">Editar</a>
+    <a class="btn btn-peligro" href="{% url 'web_instructor_delete' instructor.pk %}">Eliminar</a>
+    <a class="btn" href="{% url 'web_instructor_list' %}">Volver a la lista</a>
+</div>
+{% endblock %}

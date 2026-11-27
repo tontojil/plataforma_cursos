@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Plataforma de Cursos Online</title>
+    <style>
+        /* Reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            border-radius: 0;
+        }
+
+        body {
+            background-color: black;
+            font-family: Verdana, Geneva, sans-serif;
+            font-size: 12px;
+            color: aliceblue;
+        }
+
+        /* Titulo */
+        .div_del_titulo {
+            background-color: rgb(18, 18, 18);
+            width: 100%;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .titulo {
+            color: rgb(255, 255, 255);
+            text-transform: uppercase;
+            text-align: center;
+        }
+
+        /* Barra de navegacion */
+        .barra {
+            background: rgb(3, 3, 33);
+            width: 100%;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .barra a {
+            color: aliceblue;
+            margin-right: 15px;
+            text-decoration: none;
+        }
+
+        .barra a:hover { color: aqua; text-decoration: underline; }
+
+        /* Cuerpo */
+        .cuerpo {
+            width: 90%;
+            min-width: 900px;
+            max-width: 900px;
+            margin: 20px auto;
+        }
+
+        .cuadro {
+            background-color: rgb(28, 28, 28);
+            border: 1px solid #555;
+            padding: 25px;
+            text-align: center;
+            margin: 0 auto 20px auto;
+        }
+
+        .cuadro h2 {
+            color: #f0f0f0;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #555;
+            padding-bottom: 15px;
+        }
+
+        .cuadro p {
+            color: #d3d3d3;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .cuadro a {
+            color: #87CEFA;
+        }
+
+        .lista_api {
+            list-style: none;
+            margin-top: 10px;
+        }
+
+        .lista_api li {
+            margin: 8px 0;
+            background-color: #333333;
+            border: 1px solid #555;
+            padding: 10px;
+        }
+
+        /* Pie de pagina */
+        .div_del_fondo {
+            background: rgb(28, 28, 28);
+            width: 100%;
+            padding: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- Titulo -->
+    <header class="div_del_titulo">
+        <h1 class="titulo">{{ nombre_proyecto }}</h1>
+    </header>
+
+    <!-- Menu de navegacion principal -->
+    <nav class="barra">
+        <a href="/">Inicio</a>
+        <a href="/panel/instructores/">Instructores</a>
+        <a href="/panel/cursos/">Cursos</a>
+        <a href="/panel/estudiantes/">Estudiantes</a>
+        <a href="/panel/inscripciones/">Inscripciones</a>
+        <a href="/cursos/">API</a>
+    </nav>
+
+    <main class="cuerpo">
+        <div class="cuadro">
+            <h2>Bienvenido</h2>
+            <p>{{ descripcion }}</p>
+            <p>Usa el menu superior para moverte por el sistema.</p>
+        </div>
+
+        <div class="cuadro">
+            <h2>Gestion</h2>
+            <p>Administra instructores, cursos, estudiantes e inscripciones.</p>
+            <ul class="lista_api">
+                <li><a href="/panel/instructores/">Ver instructores</a></li>
+                <li><a href="/panel/cursos/">Ver cursos</a></li>
+                <li><a href="/panel/estudiantes/">Ver estudiantes</a></li>
+                <li><a href="/panel/inscripciones/">Ver inscripciones</a></li>
+            </ul>
+        </div>
+
+        <div class="cuadro">
+            <h2>Acceso para integraciones</h2>
+            <p>Consulta los datos desde otros sistemas.</p>
+            <br>
+            <a href="/cursos/">Abrir API</a>
+        </div>
+    </main>
+
+    <!-- Pie de pagina -->
+    <footer class="div_del_fondo">
+        <p>Plataforma de Cursos Online - by pablo aros</p>
+    </footer>
+</body>
+</html>

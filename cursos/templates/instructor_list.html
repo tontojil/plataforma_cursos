@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block titulo %}Instructores - Plataforma de Cursos Online{% endblock %}
+{% block contenido %}
+<div class="cuadro">
+    <h2>Instructores</h2>
+    <a class="btn" href="{% url 'web_instructor_create' %}">Nuevo instructor</a>
+    <a class="btn" href="/">Volver al inicio</a>
+    <table>
+        <tr><th>Nombre</th><th>Email</th><th>Especialidad</th><th>Estado</th><th>Acciones</th></tr>
+        {% for instructor in instructores %}
+        <tr>
+            <td>{{ instructor.nombre }}</td>
+            <td>{{ instructor.email }}</td>
+            <td>{{ instructor.especialidad }}</td>
+            <td>{% if instructor.habilitado %}Habilitado{% else %}Deshabilitado{% endif %}</td>
+            <td>
+                <a class="btn" href="{% url 'web_instructor_detail' instructor.pk %}">Ver</a>
+                <a class="btn" href="{% url 'web_instructor_update' instructor.pk %}">Editar</a>
+                <a class="btn btn-peligro" href="{% url 'web_instructor_delete' instructor.pk %}">Eliminar</a>
+                <form method="post" action="{% url 'web_instructor_estado' instructor.pk %}" style="display:inline;">
+                    {% csrf_token %}
+                    <button class="btn" type="submit">{% if instructor.habilitado %}Deshabilitar{% else %}Habilitar{% endif %}</button>
+                </form>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5">No hay instructores registrados.</td></tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block titulo %}Eliminar instructor - Plataforma de Cursos Online{% endblock %}
+{% block contenido %}
+<div class="cuadro">
+    <h2>Eliminar instructor</h2>
+    <p>¿Seguro que quieres eliminar al instructor "{{ instructor.nombre }}" ({{ instructor.email }})?</p>
+    <br>
+    <form method="post">
+        {% csrf_token %}
+        <button class="btn btn-peligro" type="submit">Si, eliminar</button>
+        <a class="btn" href="{% url 'web_instructor_detail' instructor.pk %}">Cancelar</a>
+    </form>
+</div>
+{% endblock %}

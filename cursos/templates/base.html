@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block titulo %}Plataforma de Cursos Online{% endblock %}</title>
+    <style>
+        /* Reset */
+        * { margin: 0; padding: 0; box-sizing: border-box; border-radius: 0; }
+        body {
+            background-color: black;
+            font-family: Verdana, Geneva, sans-serif;
+            font-size: 12px;
+            color: aliceblue;
+        }
+        /* Titulo */
+        .div_del_titulo {
+            background-color: rgb(18, 18, 18);
+            width: 100%;
+            padding: 30px;
+            text-align: center;
+        }
+        .titulo {
+            color: rgb(255, 255, 255);
+            text-transform: uppercase;
+            text-align: center;
+        }
+        /* Barra superior */
+        .barra {
+            background: rgb(3, 3, 33);
+            width: 100%;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+        }
+        .barra a {
+            color: aliceblue;
+            margin-right: 15px;
+            text-decoration: none;
+        }
+        .barra a:hover { color: aqua; text-decoration: underline; }
+        .barra .logo { color: white; font-weight: bold; margin-right: 25px; text-transform: uppercase; }
+        /* Cuerpo */
+        .cuerpo { padding: 30px 20px; max-width: 900px; margin: 20px auto; }
+        .cuadro {
+            background-color: rgb(28, 28, 28);
+            border: 1px solid #555;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .cuadro h2 { margin-bottom: 10px; color: aliceblue; border-bottom: 1px solid #555; padding-bottom: 10px; }
+        .cuadro a { color: #87CEFA; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border: 1px solid #555; padding: 8px; text-align: left; }
+        th { background-color: #444444; color: white; }
+        td { background-color: #333333; color: #D5D5D5; }
+        /* Botones */
+        .btn {
+            display: inline-block;
+            background-color: #005685;
+            color: white;
+            border: 1px outset #007acc;
+            padding: 8px 12px;
+            margin: 5px 5px 5px 0;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .btn:hover { background-color: #004a91; border-style: inset; color: white; }
+        .btn-peligro { background-color: #8a1f1f; border: 1px outset #c0392b; color: white; }
+        .btn-peligro:hover { background-color: #6e1818; border-style: inset; color: white; }
+        /* Formulario */
+        .campo {
+            width: 100%;
+            padding: 8px;
+            margin: 5px 0 12px 0;
+            background-color: #333;
+            color: #e0e0e0;
+            border: 1px solid #555;
+            font-family: Verdana, Geneva, sans-serif;
+            font-size: 12px;
+            box-sizing: border-box;
+        }
+        label { font-weight: bold; color: #c0c0c0; display: block; margin-bottom: 6px; }
+        .error { color: #E63946; }
+        /* Pie */
+        .pie { background: rgb(28, 28, 28); width: 100%; padding: 20px; text-align: center; }
+        .pie a { color: aqua; }
+    </style>
+</head>
+<body>
+    <!-- Titulo -->
+    <header class="div_del_titulo">
+        <h1 class="titulo">Plataforma de Cursos Online</h1>
+    </header>
+
+    <!-- Menu de navegacion entre pantallas -->
+    <nav class="barra">
+        <span class="logo">Cursos Online</span>
+        <a href="/">Inicio</a>
+        <a href="{% url 'web_instructor_list' %}">Instructores</a>
+        <a href="{% url 'web_curso_list' %}">Cursos</a>
+        <a href="{% url 'web_estudiante_list' %}">Estudiantes</a>
+        <a href="{% url 'web_inscripcion_list' %}">Inscripciones</a>
+        <a href="/cursos/">API</a>
+    </nav>
+
+    <main class="cuerpo">
+        {% block contenido %}{% endblock %}
+    </main>
+
+    <footer class="pie">
+        <p>Plataforma de Cursos Online - by pablo aros</p>
+    </footer>
+</body>
+</html>

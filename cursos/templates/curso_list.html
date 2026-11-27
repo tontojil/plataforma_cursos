@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block titulo %}Cursos - Plataforma de Cursos Online{% endblock %}
+{% block contenido %}
+<div class="cuadro">
+    <h2>Cursos</h2>
+    <a class="btn" href="{% url 'web_curso_create' %}">Nuevo curso</a>
+    <a class="btn" href="/">Volver al inicio</a>
+    <table>
+        <tr><th>Titulo</th><th>Horas</th><th>Precio</th><th>Instructor</th><th>Estado</th><th>Acciones</th></tr>
+        {% for curso in cursos %}
+        <tr>
+            <td>{{ curso.titulo }}</td>
+            <td>{{ curso.duracion_horas }}</td>
+            <td>{{ curso.precio }}</td>
+            <td>{{ curso.instructor.nombre }}</td>
+            <td>{% if curso.habilitado %}Habilitado{% else %}Deshabilitado{% endif %}</td>
+            <td>
+                <a class="btn" href="{% url 'web_curso_detail' curso.pk %}">Ver</a>
+                <a class="btn" href="{% url 'web_curso_update' curso.pk %}">Editar</a>
+                <a class="btn btn-peligro" href="{% url 'web_curso_delete' curso.pk %}">Eliminar</a>
+                <form method="post" action="{% url 'web_curso_estado' curso.pk %}" style="display:inline;">
+                    {% csrf_token %}
+                    <button class="btn" type="submit">{% if curso.habilitado %}Deshabilitar{% else %}Habilitar{% endif %}</button>
+                </form>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6">No hay cursos registrados.</td></tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}
