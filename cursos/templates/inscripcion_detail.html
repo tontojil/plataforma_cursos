@@ -7,9 +7,14 @@
     <p><strong>Curso:</strong> {{ inscripcion.curso.titulo }}</p>
     <p><strong>Estado:</strong> {{ inscripcion.get_estado_display }}</p>
     <p><strong>Nota final:</strong> {{ inscripcion.nota_final|default:"Sin nota" }}</p>
+    <p><strong>Vigencia:</strong> {% if inscripcion.habilitado %}Habilitada{% else %}Deshabilitada{% endif %}</p>
     <br>
-    <a class="btn" href="{% url 'web_inscripcion_update' inscripcion.pk %}">Editar</a>
-    <a class="btn btn-peligro" href="{% url 'web_inscripcion_delete' inscripcion.pk %}">Eliminar</a>
+    {% if perms.cursos.change_inscripcion %}
+        <a class="btn" href="{% url 'web_inscripcion_update' inscripcion.pk %}">Editar</a>
+    {% endif %}
+    {% if perms.cursos.delete_inscripcion %}
+        <a class="btn btn-peligro" href="{% url 'web_inscripcion_delete' inscripcion.pk %}">Eliminar</a>
+    {% endif %}
     <a class="btn" href="{% url 'web_inscripcion_list' %}">Volver a la lista</a>
 </div>
 {% endblock %}

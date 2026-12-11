@@ -5,9 +5,14 @@
     <h2>{{ instructor.nombre }}</h2>
     <p><strong>Email:</strong> {{ instructor.email }}</p>
     <p><strong>Especialidad:</strong> {{ instructor.especialidad }}</p>
+    <p><strong>Estado:</strong> {% if instructor.habilitado %}Habilitado{% else %}Deshabilitado{% endif %}</p>
     <br>
-    <a class="btn" href="{% url 'web_instructor_update' instructor.pk %}">Editar</a>
-    <a class="btn btn-peligro" href="{% url 'web_instructor_delete' instructor.pk %}">Eliminar</a>
+    {% if perms.cursos.change_instructor %}
+        <a class="btn" href="{% url 'web_instructor_update' instructor.pk %}">Editar</a>
+    {% endif %}
+    {% if perms.cursos.delete_instructor %}
+        <a class="btn btn-peligro" href="{% url 'web_instructor_delete' instructor.pk %}">Eliminar</a>
+    {% endif %}
     <a class="btn" href="{% url 'web_instructor_list' %}">Volver a la lista</a>
 </div>
 {% endblock %}

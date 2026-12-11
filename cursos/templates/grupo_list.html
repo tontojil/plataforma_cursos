@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block titulo %}Grupos y Permisos - Plataforma de Cursos Online{% endblock %}
+{% block contenido %}
+<div class="cuadro">
+    <h2>Administracion de Grupos y Permisos</h2>
+    {% if perms.auth.add_group %}
+        <a class="btn" href="{% url 'web_grupo_create' %}">Nuevo grupo</a>
+    {% endif %}
+    <a class="btn" href="{% url 'bienvenida' %}">Volver al inicio</a>
+
+    <table>
+        <tr>
+            <th>Nombre del grupo</th>
+            <th>Permisos asignados</th>
+            <th>Usuarios en el grupo</th>
+            <th>Acciones</th>
+        </tr>
+        {% for grupo in grupos %}
+        <tr>
+            <td><strong>{{ grupo.name }}</strong></td>
+            <td>{{ grupo.permissions.count }} permisos</td>
+            <td>
+                {% for u in grupo.user_set.all %}
+                    <span class="etiqueta">{{ u.username }}</span>
+                {% empty %}
+                    Sin usuarios
+                {% endfor %}
+            </td>
+            <td>
+                <a class="btn" href="{% url 'web_grupo_detail' grupo.pk %}">Ver</a>
+                {% if perms.auth.change_group %}
+                    <a class="btn" href="{% url 'web_grupo_update' grupo.pk %}">Editar</a>
+                {% endif %}
+                {% if perms.auth.delete_group %}
+                    <a class="btn btn-peligro" href="{% url 'web_grupo_delete' grupo.pk %}">Eliminar</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4">No hay grupos registrados.</td></tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}

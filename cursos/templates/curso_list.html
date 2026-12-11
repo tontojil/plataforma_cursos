@@ -3,7 +3,9 @@
 {% block contenido %}
 <div class="cuadro">
     <h2>Cursos</h2>
-    <a class="btn" href="{% url 'web_curso_create' %}">Nuevo curso</a>
+    {% if perms.cursos.add_curso %}
+        <a class="btn" href="{% url 'web_curso_create' %}">Nuevo curso</a>
+    {% endif %}
     <a class="btn" href="/">Volver al inicio</a>
     <table>
         <tr><th>Titulo</th><th>Horas</th><th>Precio</th><th>Instructor</th><th>Estado</th><th>Acciones</th></tr>
@@ -16,12 +18,18 @@
             <td>{% if curso.habilitado %}Habilitado{% else %}Deshabilitado{% endif %}</td>
             <td>
                 <a class="btn" href="{% url 'web_curso_detail' curso.pk %}">Ver</a>
-                <a class="btn" href="{% url 'web_curso_update' curso.pk %}">Editar</a>
-                <a class="btn btn-peligro" href="{% url 'web_curso_delete' curso.pk %}">Eliminar</a>
-                <form method="post" action="{% url 'web_curso_estado' curso.pk %}" style="display:inline;">
-                    {% csrf_token %}
-                    <button class="btn" type="submit">{% if curso.habilitado %}Deshabilitar{% else %}Habilitar{% endif %}</button>
-                </form>
+                {% if perms.cursos.change_curso %}
+                    <a class="btn" href="{% url 'web_curso_update' curso.pk %}">Editar</a>
+                {% endif %}
+                {% if perms.cursos.delete_curso %}
+                    <a class="btn btn-peligro" href="{% url 'web_curso_delete' curso.pk %}">Eliminar</a>
+                {% endif %}
+                {% if perms.cursos.change_curso %}
+                    <form method="post" action="{% url 'web_curso_estado' curso.pk %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button class="btn" type="submit">{% if curso.habilitado %}Deshabilitar{% else %}Habilitar{% endif %}</button>
+                    </form>
+                {% endif %}
             </td>
         </tr>
         {% empty %}

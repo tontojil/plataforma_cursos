@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block titulo %}Detalle de Grupo - Plataforma de Cursos Online{% endblock %}
+{% block contenido %}
+<div class="cuadro">
+    <h2>Grupo: {{ grupo.name }}</h2>
+
+    <h3>Usuarios asignados ({{ grupo.user_set.count }})</h3>
+    {% if grupo.user_set.all %}
+        <ul class="lista-simple">
+            {% for u in grupo.user_set.all %}
+                <li>{{ u.username }} {% if u.email %}({{ u.email }}){% endif %}</li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No hay usuarios asignados a este grupo.</p>
+    {% endif %}
+
+    <h3>Permisos asignados ({{ grupo.permissions.count }})</h3>
+    {% if grupo.permissions.all %}
+        <div class="lista-checks">
+            {% for p in grupo.permissions.all %}
+                <span class="etiqueta">{{ p.content_type.app_label }}.{{ p.codename }} - {{ p.name }}</span>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>Este grupo no tiene permisos asignados.</p>
+    {% endif %}
+
+    <br>
+    {% if perms.auth.change_group %}
+        <a class="btn" href="{% url 'web_grupo_update' grupo.pk %}">Editar grupo</a>
+    {% endif %}
+    {% if perms.auth.delete_group %}
+        <a class="btn btn-peligro" href="{% url 'web_grupo_delete' grupo.pk %}">Eliminar</a>
+    {% endif %}
+    <a class="btn" href="{% url 'web_grupo_list' %}">Volver a grupos</a>
+</div>
+{% endblock %}

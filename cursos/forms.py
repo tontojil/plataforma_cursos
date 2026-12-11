@@ -1,5 +1,107 @@
 from django import forms
-from .models import Instructor, Curso, Estudiante, Inscripcion
+from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
+from django.contrib.auth.models import Group, Permission, User
+
+from .models import Curso, Estudiante, Inscripcion, Instructor
+
+
+# Formulario de inicio de sesion con estilos propios del sitio
+class FormularioLogin(AuthenticationForm):
+    username = forms.CharField(
+        label='Nombre de usuario',
+        widget=forms.TextInput(attrs={
+            'class': 'campo',
+            'placeholder': 'Ingresa tu usuario',
+            'autofocus': True,
+        }),
+    )
+    password = forms.CharField(
+        label='Contrasena',
+        widget=forms.PasswordInput(attrs={
+            'class': 'campo',
+            'placeholder': 'Ingresa tu contrasena',
+        }),
+    )
+
+
+# Formulario de registro de nuevas cuentas de usuario
+class FormularioRegistro(UserCreationForm):
+    email = forms.EmailField(
+        required=True,
+        label='Correo electronico',
+        widget=forms.EmailInput(attrs={
+            'class': 'campo',
+            'placeholder': 'correo@ejemplo.cl',
+        }),
+    )
+
+    class Meta:
+        model = User
+        fields = ['username', 'first_name', 'last_name', 'email', 'password1', 'password2']
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        placeholders = {
+            'username': 'Nombre de usuario',
+            'first_name': 'Nombre',
+            'last_name': 'Apellido',
+            'email': 'correo@ejemplo.cl',
+            'password1': 'Contrasena segura',
+            'password2': 'Repite la contrasena',
+        }
+        for nombre, campo in self.fields.items():
+            campo.widget.attrs['class'] = 'campo'
+            if nombre in placeholders:
+                campo.widget.attrs['placeholder'] = placeholders[nombre]
+
+
+# Formulario para administrar grupos, permisos y usuarios asignados
+class FormularioGrupo(forms.ModelForm):
+    permissions = forms.ModelMultipleChoiceField(
+        queryset=Permission.objects.select_related('content_type').filter(
+            content_type__app_label__in=['cursos', 'auth']
+        ).order_by('content_type__app_label', 'content_type__model', 'codename'),
+        required=False,
+        label='Permisos asignados al grupo',
+        widget=forms.CheckboxSelectMultiple,
+    )
+    usuarios = forms.ModelMultipleChoiceField(
+        queryset=User.objects.all().order_by('username'),
+        required=False,
+        label='Usuarios pertenecientes al grupo',
+        widget=forms.CheckboxSelectMultiple,
+    )
+
+    class Meta:
+        model = Group
+        fields = ['name', 'permissions']
+        widgets = {
+            'name': forms.TextInput(attrs={
+                'class': 'campo',
+                'placeholder': 'Nombre del grupo (ej: Docentes, Lectores)',
+                'maxlength': '150',
+            }),
+        }
+        labels = {
+            'name': 'Nombre del grupo',
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['permissions'].queryset = (
+            Permission.objects.select_related('content_type')
+            .filter(content_type__app_label__in=['cursos', 'auth'])
+            .order_by('content_type__app_label', 'content_type__model', 'codename')
+        )
+        self.fields['usuarios'].queryset = User.objects.all().order_by('username')
+        if self.instance.pk:
+            self.fields['usuarios'].initial = self.instance.user_set.all()
+
+    def save(self, commit=True):
+        grupo = super().save(commit=commit)
+        if commit:
+            grupo.user_set.set(self.cleaned_data['usuarios'])
+        return grupo
 
 
 # Formulario web para crear y editar instructores

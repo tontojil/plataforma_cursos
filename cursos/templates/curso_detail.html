@@ -7,9 +7,14 @@
     <p><strong>Duracion:</strong> {{ curso.duracion_horas }} horas</p>
     <p><strong>Precio:</strong> {{ curso.precio }}</p>
     <p><strong>Instructor:</strong> {{ curso.instructor.nombre }}</p>
+    <p><strong>Estado:</strong> {% if curso.habilitado %}Habilitado{% else %}Deshabilitado{% endif %}</p>
     <br>
-    <a class="btn" href="{% url 'web_curso_update' curso.pk %}">Editar</a>
-    <a class="btn btn-peligro" href="{% url 'web_curso_delete' curso.pk %}">Eliminar</a>
+    {% if perms.cursos.change_curso %}
+        <a class="btn" href="{% url 'web_curso_update' curso.pk %}">Editar</a>
+    {% endif %}
+    {% if perms.cursos.delete_curso %}
+        <a class="btn btn-peligro" href="{% url 'web_curso_delete' curso.pk %}">Eliminar</a>
+    {% endif %}
     <a class="btn" href="{% url 'web_curso_list' %}">Volver a la lista</a>
 </div>
 {% endblock %}

@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block titulo %}Error 403 - Acceso denegado{% endblock %}
+{% block contenido %}
+<div class="cuadro" style="text-align:center;">
+    <h1 style="color:#ff6b6b; font-size:4em; margin-bottom:10px;">403</h1>
+    <h2>Acceso denegado por permisos insuficientes</h2>
+    <p>No cuentas con los permisos requeridos para acceder a este recurso o ejecutar esta accion.</p>
+
+    {% if user.is_authenticated %}
+        <p><strong>Usuario autenticado:</strong> {{ user.username }}</p>
+        <p>
+            <strong>Grupos asignados:</strong>
+            {% if grupos_usuario %}
+                {% for g in grupos_usuario %}
+                    <span class="etiqueta">{{ g }}</span>
+                {% endfor %}
+            {% else %}
+                Ningun grupo asignado
+            {% endif %}
+        </p>
+    {% endif %}
+
+    <br>
+    <a class="btn" href="{% url 'bienvenida' %}">Volver al inicio</a>
+    {% if user.is_authenticated %}
+        <a class="btn" href="{% url 'web_mi_sesion' %}">Ver mis permisos</a>
+    {% else %}
+        <a class="btn" href="{% url 'login' %}">Iniciar sesion</a>
+    {% endif %}
+</div>
+{% endblock %}

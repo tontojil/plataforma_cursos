@@ -1,9 +1,19 @@
 from django.urls import path
 from . import views
 
-# URLs del CRUD web con CBV, separadas de la API REST.
+# URLs del panel web protegidas con autenticacion y permisos.
 # Se montan bajo /panel/ desde motor_django/urls.py
 urlpatterns = [
+    # Informacion de sesion activa y permisos del usuario
+    path('sesion/', views.mi_sesion, name='web_mi_sesion'),
+
+    # Administracion de grupos, permisos y usuarios en grupos
+    path('grupos/', views.GrupoListView.as_view(), name='web_grupo_list'),
+    path('grupos/<int:pk>/', views.GrupoDetailView.as_view(), name='web_grupo_detail'),
+    path('grupos/crear/', views.GrupoCreateView.as_view(), name='web_grupo_create'),
+    path('grupos/<int:pk>/editar/', views.GrupoUpdateView.as_view(), name='web_grupo_update'),
+    path('grupos/<int:pk>/eliminar/', views.GrupoDeleteView.as_view(), name='web_grupo_delete'),
+
     # Instructores
     path('instructores/', views.InstructorListView.as_view(), name='web_instructor_list'),
     path('instructores/<int:pk>/', views.InstructorDetailView.as_view(), name='web_instructor_detail'),
