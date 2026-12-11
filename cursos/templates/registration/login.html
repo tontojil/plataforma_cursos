@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block titulo %}Iniciar sesion - Plataforma de Cursos Online{% endblock %}
+{% block contenido %}
+<div class="cuadro" style="max-width: 520px; margin: 0 auto;">
+    <h2>Iniciar sesion</h2>
+    <p>Ingresa tus credenciales para acceder a los recursos protegidos mediante sesiones de Django.</p>
+
+    {% if next %}
+        {% if user.is_authenticated %}
+            <div class="alerta alerta-error">
+                Tu cuenta no tiene permisos suficientes para acceder a esa seccion.
+            </div>
+        {% else %}
+            <div class="alerta alerta-info">
+                Debes iniciar sesion para acceder a la ruta solicitada: <strong>{{ next }}</strong>
+            </div>
+        {% endif %}
+    {% endif %}
+
+    {% if form.errors %}
+        <div class="alerta alerta-error">
+            Tu nombre de usuario y contrasena no coinciden. Intentalo nuevamente.
+            {{ form.non_field_errors }}
+        </div>
+    {% endif %}
+
+    <form method="post" action="{% url 'login' %}">
+        {% csrf_token %}
+        <div>
+            <label for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+            {{ form.username }}
+            {{ form.username.errors }}
+        </div>
+        <div>
+            <label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+            {{ form.password }}
+            {{ form.password.errors }}
+        </div>
+        {% if next %}
+            <input type="hidden" name="next" value="{{ next }}">
+        {% endif %}
+        <button class="btn" type="submit">Entrar</button>
+        <a class="btn" href="{% url 'bienvenida' %}">Volver al inicio</a>
+    </form>
+
+    <p style="margin-top: 15px;">
+        ¿No tienes cuenta? <a href="{% url 'registro' %}">Registrate aqui</a>.
+    </p>
+</div>
+{% endblock %}

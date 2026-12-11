@@ -1,22 +1,26 @@
 """
 Django settings for motor_django project.
-Proyecto: Plataforma de Cursos Online - Eva 2
+Proyecto: Plataforma de Cursos Online - Evaluacion 4
+Seguridad, Autenticacion, Sesiones, Permisos, Grupos y Documentacion OpenAPI.
 """
 
 from pathlib import Path
-from decouple import config
+from decouple import Csv, config
 
 # Ruta base del proyecto
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-# Llave secreta y debug salen del .env, no van escritos aqui
+# Llave secreta, debug y hosts permitidos desacoplados en .env
 SECRET_KEY = config('SECRET_KEY')
 
-# En evaluacion se usa False para mostrar el 404 personalizado
 DEBUG = config('DEBUG', default=False, cast=bool)
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'testserver']
+ALLOWED_HOSTS = config(
+    'ALLOWED_HOSTS',
+    default='localhost,127.0.0.1,testserver',
+    cast=Csv(),
+)
 
 
 # Aplicaciones del proyecto
@@ -28,11 +32,13 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'rest_framework',
+    'drf_yasg',
     'cursos',
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -61,7 +67,9 @@ TEMPLATES = [
 WSGI_APPLICATION = 'motor_django.wsgi.application'
 
 
-# Base de datos MySQL con datos del .env
+# Bases de datos MySQL separadas con credenciales desacopladas en .env:
+# - default: entidades del negocio (instructores, cursos, estudiantes, inscripciones)
+# - usuarios: autenticacion, grupos, permisos, sesiones y admin de Django
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
@@ -70,8 +78,19 @@ DATABASES = {
         'PASSWORD': config('PASSWORD'),
         'HOST': config('HOST'),
         'PORT': config('PORT'),
-    }
+    },
+    'usuarios': {
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': config('NAME_USUARIOS'),
+        'USER': config('USER'),
+        'PASSWORD': config('PASSWORD'),
+        'HOST': config('HOST'),
+        'PORT': config('PORT'),
+    },
 }
+
+# Enrutador que separa las tablas de usuarios/sesiones de las del negocio
+DATABASE_ROUTERS = ['motor_django.routers.RutaUsuarios']
 
 
 # Validacion de contrasenas
@@ -91,6 +110,51 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 
+# Autenticacion y gestion de sesiones
+LOGIN_URL = 'login'
+LOGIN_REDIRECT_URL = '/'
+LOGOUT_REDIRECT_URL = 'login'
+
+SESSION_ENGINE = 'django.contrib.sessions.backends.db'
+SESSION_COOKIE_AGE = 3600
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+SESSION_SAVE_EVERY_REQUEST = True
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = 'Lax'
+
+
+# Configuracion de Django REST Framework
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.SessionAuthentication',
+        'rest_framework.authentication.BasicAuthentication',
+    ],
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.DjangoModelPermissionsOrAnonReadOnly',
+    ],
+}
+
+
+# Configuracion de Swagger y ReDoc (drf-yasg)
+SWAGGER_SETTINGS = {
+    'USE_SESSION_AUTH': True,
+    'LOGIN_URL': '/login/',
+    'LOGOUT_URL': '/logout/',
+    'SECURITY_DEFINITIONS': {
+        'Basic': {
+            'type': 'basic',
+        },
+    },
+    'DOC_EXPANSION': 'list',
+    'DEFAULT_MODEL_RENDERING': 'example',
+    'OPERATIONS_SORTER': 'alpha',
+}
+
+REDOC_SETTINGS = {
+    'LAZY_RENDERING': False,
+}
+
+
 # Zona horaria e idioma
 LANGUAGE_CODE = 'es-cl'
 
@@ -101,10 +165,11 @@ USE_I18N = True
 USE_TZ = False
 
 
-# Archivos estaticos
+# Archivos estaticos (WhiteNoise permite servir Swagger, ReDoc y Admin con DEBUG=False)
 STATIC_URL = '/static/'
 
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+
 
 # Llave primaria por defecto
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'

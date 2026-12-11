@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block titulo %}Mi sesion - Plataforma de Cursos Online{% endblock %}
+{% block contenido %}
+<div class="cuadro">
+    <h2>Estado de la sesion activa</h2>
+    <p>{{ mensaje_bienvenida }}</p>
+    <table>
+        <tr><th>Propiedad</th><th>Valor</th></tr>
+        <tr><td>Usuario autenticado</td><td>{{ user.username }}</td></tr>
+        <tr><td>Correo electronico</td><td>{{ user.email|default:"No registrado" }}</td></tr>
+        <tr><td>Superusuario / Staff</td><td>{% if user.is_superuser %}Si{% else %}No{% endif %} / {% if user.is_staff %}Si{% else %}No{% endif %}</td></tr>
+        <tr><td>Identificador de sesion (parcial)</td><td>{{ clave_enmascarada }}</td></tr>
+        <tr><td>Ultimo inicio de sesion</td><td>{{ ultimo_login }}</td></tr>
+        <tr><td>Consultas a esta vista en la sesion</td><td>{{ visitas_sesion }}</td></tr>
+        <tr><td>Duracion configurada (SESSION_COOKIE_AGE)</td><td>{{ duracion_sesion }} segundos</td></tr>
+        <tr><td>Expira al cerrar el navegador</td><td>{% if expira_al_cerrar %}Si{% else %}No{% endif %}</td></tr>
+    </table>
+
+    <h3>Grupos asignados</h3>
+    {% if grupos %}
+        <p>
+            {% for g in grupos %}
+                <span class="etiqueta">{{ g.name }}</span>
+            {% endfor %}
+        </p>
+    {% else %}
+        <p>Tu usuario no pertenece a ningun grupo.</p>
+    {% endif %}
+
+    <h3>Permisos efectivos ({{ permisos|length }})</h3>
+    {% if permisos %}
+        <div class="lista-checks">
+            {% for perm in permisos %}
+                <span class="etiqueta">{{ perm }}</span>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>No tienes permisos asignados actualmente.</p>
+    {% endif %}
+
+    <a class="btn" href="{% url 'bienvenida' %}">Volver al inicio</a>
+    <form method="post" action="{% url 'logout' %}" style="display:inline;">
+        {% csrf_token %}
+        <button class="btn btn-peligro" type="submit">Cerrar sesion</button>
+    </form>
+</div>
+{% endblock %}

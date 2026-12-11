@@ -16,7 +16,7 @@
         .div_del_titulo {
             background-color: rgb(18, 18, 18);
             width: 100%;
-            padding: 30px;
+            padding: 25px;
             text-align: center;
         }
         .titulo {
@@ -31,28 +31,73 @@
             padding: 10px 20px;
             display: flex;
             align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .barra-izq, .barra-der {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
         }
         .barra a {
             color: aliceblue;
-            margin-right: 15px;
             text-decoration: none;
         }
         .barra a:hover { color: aqua; text-decoration: underline; }
-        .barra .logo { color: white; font-weight: bold; margin-right: 25px; text-transform: uppercase; }
+        .barra .logo { color: white; font-weight: bold; margin-right: 10px; text-transform: uppercase; }
+        .usuario-activo {
+            color: aqua;
+            font-weight: bold;
+        }
+        .btn-barra {
+            background-color: #8a1f1f;
+            color: white;
+            border: 1px outset #c0392b;
+            padding: 4px 10px;
+            cursor: pointer;
+            font-family: Verdana, Geneva, sans-serif;
+            font-size: 11px;
+        }
+        .btn-barra:hover { background-color: #6e1818; border-style: inset; }
         /* Cuerpo */
-        .cuerpo { padding: 30px 20px; max-width: 900px; margin: 20px auto; }
+        .cuerpo { padding: 30px 20px; max-width: 960px; margin: 20px auto; }
         .cuadro {
             background-color: rgb(28, 28, 28);
             border: 1px solid #555;
             padding: 20px;
             margin-bottom: 20px;
         }
-        .cuadro h2 { margin-bottom: 10px; color: aliceblue; border-bottom: 1px solid #555; padding-bottom: 10px; }
+        .cuadro h2 { margin-bottom: 12px; color: aliceblue; border-bottom: 1px solid #555; padding-bottom: 10px; }
+        .cuadro h3 { margin: 14px 0 8px 0; color: #87CEFA; }
+        .cuadro p { color: #d3d3d3; line-height: 1.6; margin-bottom: 8px; }
         .cuadro a { color: #87CEFA; }
         table { width: 100%; border-collapse: collapse; margin-top: 10px; }
         th, td { border: 1px solid #555; padding: 8px; text-align: left; }
         th { background-color: #444444; color: white; }
         td { background-color: #333333; color: #D5D5D5; }
+        /* Mensajes */
+        .alerta {
+            padding: 12px 15px;
+            margin-bottom: 15px;
+            border: 1px solid #555;
+            background-color: #1f2b38;
+            color: #e6f2ff;
+        }
+        .alerta-success { background-color: #143622; border-color: #2e8b57; color: #d4f8e1; }
+        .alerta-info { background-color: #142c44; border-color: #2f7bb8; color: #d6ecff; }
+        .alerta-error { background-color: #401616; border-color: #c0392b; color: #ffd6d6; }
+        /* Etiquetas */
+        .etiqueta {
+            display: inline-block;
+            background-color: #004366;
+            color: #e0f7ff;
+            border: 1px solid #007acc;
+            padding: 3px 8px;
+            margin: 2px 4px 2px 0;
+            font-size: 11px;
+        }
         /* Botones */
         .btn {
             display: inline-block;
@@ -63,11 +108,13 @@
             margin: 5px 5px 5px 0;
             text-decoration: none;
             cursor: pointer;
+            font-family: Verdana, Geneva, sans-serif;
             font-size: 12px;
         }
         .btn:hover { background-color: #004a91; border-style: inset; color: white; }
         .btn-peligro { background-color: #8a1f1f; border: 1px outset #c0392b; color: white; }
         .btn-peligro:hover { background-color: #6e1818; border-style: inset; color: white; }
+        .cuadro a.btn { color: white; text-decoration: none; }
         /* Formulario */
         .campo {
             width: 100%;
@@ -80,8 +127,36 @@
             font-size: 12px;
             box-sizing: border-box;
         }
+        .lista-checks {
+            background-color: #222;
+            border: 1px solid #555;
+            padding: 10px 14px;
+            margin: 5px 0 15px 0;
+            max-height: 240px;
+            overflow-y: auto;
+        }
+        .lista-checks label {
+            font-weight: normal;
+            display: block;
+            margin: 4px 0;
+            color: #e0e0e0;
+        }
+        .lista-checks input[type="checkbox"] {
+            margin-right: 8px;
+        }
+        .lista-simple {
+            list-style: none;
+            margin-top: 8px;
+        }
+        .lista-simple li {
+            margin: 6px 0;
+            background-color: #333333;
+            border: 1px solid #555;
+            padding: 8px 10px;
+        }
         label { font-weight: bold; color: #c0c0c0; display: block; margin-bottom: 6px; }
-        .error { color: #E63946; }
+        .error, .errorlist { color: #ff6b6b; list-style: none; margin: 4px 0 10px 0; }
+        .ayuda { color: #aaaaaa; font-size: 11px; margin-bottom: 10px; display: block; }
         /* Pie */
         .pie { background: rgb(28, 28, 28); width: 100%; padding: 20px; text-align: center; }
         .pie a { color: aqua; }
@@ -93,18 +168,50 @@
         <h1 class="titulo">Plataforma de Cursos Online</h1>
     </header>
 
-    <!-- Menu de navegacion entre pantallas -->
+    <!-- Menu de navegacion principal -->
     <nav class="barra">
-        <span class="logo">Cursos Online</span>
-        <a href="/">Inicio</a>
-        <a href="{% url 'web_instructor_list' %}">Instructores</a>
-        <a href="{% url 'web_curso_list' %}">Cursos</a>
-        <a href="{% url 'web_estudiante_list' %}">Estudiantes</a>
-        <a href="{% url 'web_inscripcion_list' %}">Inscripciones</a>
-        <a href="/cursos/">API</a>
+        <div class="barra-izq">
+            <span class="logo">Cursos Online</span>
+            <a href="{% url 'bienvenida' %}">Inicio</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'web_instructor_list' %}">Instructores</a>
+                <a href="{% url 'web_curso_list' %}">Cursos</a>
+                <a href="{% url 'web_estudiante_list' %}">Estudiantes</a>
+                <a href="{% url 'web_inscripcion_list' %}">Inscripciones</a>
+                {% if perms.auth.view_group %}
+                    <a href="{% url 'web_grupo_list' %}">Grupos</a>
+                {% endif %}
+            {% endif %}
+            <a href="/cursos/">API</a>
+            <a href="{% url 'schema-swagger-ui' %}">Swagger</a>
+            <a href="{% url 'schema-redoc' %}">ReDoc</a>
+        </div>
+        <div class="barra-der">
+            {% if user.is_authenticated %}
+                <a href="{% url 'web_mi_sesion' %}" class="usuario-activo">Usuario: {{ user.username }}</a>
+                {% if user.is_staff %}
+                    <a href="/admin/">Admin</a>
+                {% endif %}
+                <form method="post" action="{% url 'logout' %}" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-barra">Cerrar sesion</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}">Iniciar sesion</a>
+                <a href="{% url 'registro' %}">Registrarse</a>
+            {% endif %}
+        </div>
     </nav>
 
     <main class="cuerpo">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alerta alerta-{{ message.tags|default:'info' }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
         {% block contenido %}{% endblock %}
     </main>
 
