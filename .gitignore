@@ -1,18 +1,35 @@
-# ambiente virtual
+# Ambiente virtual
 .venv/
+venv/
+env/
+ENV/
 
-# archivos de python
+# Archivos compilados y cache de Python
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
+*.pyo
 
-# base de datos local de pruebas
+# Variables de entorno y archivos con credenciales sensibles
+.env
+.env.*
+!.env.example
+.env.pdf
+
+# Base de datos local de pruebas y logs
 db.sqlite3
+db.sqlite3-journal
+*.log
 
-# editor
+# Editores e IDEs
 .vscode/
+.idea/
+*.swp
+*.swo
 
-# estaticos generados con collectstatic
+# Archivos estaticos compilados con collectstatic
 staticfiles/
 
-# Nota Eva 3: el archivo .env SI se sube al repo porque la evaluacion lo pide.
-# Por eso no esta en este .gitignore. El archivo .env.pdf es la copia para la entrega.
+# Archivos temporales del sistema operativo
+.DS_Store
+Thumbs.db

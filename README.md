@@ -1,205 +1,201 @@
-# Plataforma de Cursos Online - Eva 3
+# Plataforma de Cursos Online - Evaluacion 4
 
-Proyecto de la Evaluacion 3 de Backend con Python, Django y Django REST Framework.
-Continuacion de la Eva 2 con el mismo tema, hecho como en clases.
+Proyecto acumulativo de Programacion Backend con Python, Django y Django REST Framework.
+Integra el proyecto base (Eva 1), el modelo de datos y API REST en MySQL (Eva 2), el CRUD web con vistas basadas en clases (Eva 3) y la capa completa de **Seguridad, Autenticacion, Sesiones, Permisos, Grupos y Documentacion OpenAPI con drf-yasg** (Eva 4).
 
-## Descripcion
+## Funcionalidades implementadas
 
-Sobre la base de la Eva 2 (proyecto `motor_django` + app `cursos`
-con modelo de datos, API REST, MySQL con `.env` y pagina de bienvenida)
-se agrega el CRUD web completo con vistas basadas en clases (CBV) nativas de Django.
+### Acumulativas (Eva 1, Eva 2 y Eva 3)
+- Proyecto `motor_django` + aplicacion `cursos` totalmente operativos.
+- Modelo relacional de 4 entidades con borrado logico (`habilitado`):
+  - `Instructor` (nombre, email, especialidad, habilitado)
+  - `Curso` (titulo, descripcion, duracion_horas, precio, instructor FK, fecha_creacion, habilitado)
+  - `Estudiante` (nombre, email, fecha_registro, habilitado)
+  - `Inscripcion` (estudiante FK, curso FK, fecha_inscripcion, estado, nota_final, habilitado; `unique_together` estudiante + curso)
+- API REST completa con DRF (`ModelViewSet` + `DefaultRouter`) montada bajo `/cursos/`.
+- CRUD web completo con 24 CBV (`ListView`, `DetailView`, `CreateView`, `UpdateView`, `DeleteView` y borrado logico `EstadoView`) bajo `/panel/` y formularios centralizados en `cursos/forms.py`.
+- Paginas personalizadas de error `404.html` y `403.html`.
 
-### Modelo de datos (Eva 2 + ajuste Eva 3)
-
-- `Instructor`: nombre, email, especialidad, habilitado. Un instructor dicta varios cursos.
-- `Curso`: titulo, descripcion, duracion_horas, precio, instructor (FK), fecha_creacion, habilitado.
-- `Estudiante`: nombre, email, fecha_registro, habilitado.
-- `Inscripcion`: estudiante (FK), curso (FK), fecha_inscripcion, estado, nota_final, habilitado.
-  Un estudiante no se repite en el mismo curso (`unique_together`).
-- El campo `habilitado` es el borrado logico del paso 20 del profe: permite
-  deshabilitar sin borrar de MySQL. Migracion `0002_..._habilitado...`.
-  El borrado fisico con `DeleteView` se mantiene porque lo exige la rubrica.
-
-### CRUD web con CBV (Eva 3, nuevo)
-
-Las 4 entidades tienen las 5 vistas obligatorias, sin omisiones:
-
-- `ListView`, `DetailView`, `CreateView`, `UpdateView`, `DeleteView`
-- Formularios centralizados en `cursos/forms.py` con `ModelForm`
-- Campos explicitos, widgets personalizados y atributos HTML
-- URLs registradas en `cursos/urls_web.py`, montadas bajo `/panel/`
-- Navegacion con menu superior y botones entre pantallas
-- Eliminacion fisica siempre con pagina de confirmacion previa
-- Borrado logico extra con `...EstadoView` y boton Habilitar/Deshabilitar en cada lista
-- Estilo full CSS propio (sin Bootstrap), misma linea de la Eva 2
-- Templates planos (`instructor_list.html`, etc.) para lectura directa;
-  no se usa subcarpeta por entidad para no romper las rutas de la Eva 2
-
-No se omite ninguna vista, por lo que no se requiere justificacion tecnica adicional.
-
-### Formularios y widgets
-
-- `InstructorForm`: TextInput (nombre, especialidad), EmailInput (email).
-- `CursoForm`: TextInput (titulo), Textarea con rows (descripcion),
-  NumberInput (duracion_horas, precio), Select (instructor).
-- `EstudianteForm`: TextInput (nombre), EmailInput (email).
-- `InscripcionForm`: Select (estudiante, curso, estado), NumberInput (nota_final).
-
-Todos usan `class="campo"`, `placeholder` y atributos como `rows`, `min`, `max`, `step`.
-Los formularios de estado (`...EstadoForm`) solo exponen `habilitado`,
-que Django renderiza como `CheckboxInput`.
-Los campos automaticos (`fecha_creacion`, `fecha_registro`, `fecha_inscripcion`)
-no se exponen al usuario porque los genera Django con `auto_now_add`.
-Por eso no se usan DateInput ni PasswordInput o CheckboxInput: el modelo
-no tiene contrasenas, fechas editables ni booleanos. La separacion es estricta:
-modelos en `models.py`, formularios en `forms.py`, vistas en `views.py`.
+### Nuevas en Evaluacion 4
+- **Autenticacion y sesiones de Django**:
+  - Rutas `/login/`, `/logout/`, `/registro/` y `/accounts/` (`django.contrib.auth.urls`).
+  - Cierre de sesion seguro por `POST` con token CSRF y limpieza de sesion.
+  - Configuracion completa de sesiones en base de datos (`SESSION_ENGINE`, `SESSION_COOKIE_AGE = 3600`, `SESSION_EXPIRE_AT_BROWSER_CLOSE = True`, `SESSION_COOKIE_HTTPONLY = True`) y vista protegida `/panel/sesion/` (`@login_required`) que lee y actualiza variables en `request.session`.
+- **Autorizacion basada en permisos**:
+  - Todas las vistas CBV del panel web utilizan `LoginRequiredMixin` y `PermissionRequiredMixin` (en ese orden) con permisos CRUD especificos (`cursos.view_*`, `cursos.add_*`, `cursos.change_*`, `cursos.delete_*`).
+  - Los usuarios no autenticados son redirigidos a `/login/?next=...` (`302`).
+  - Los usuarios autenticados sin permiso suficiente reciben HTTP `403 Forbidden` con la pagina personalizada `403.html`.
+  - Las plantillas muestran u ocultan botones segun `perms.cursos.*` y `perms.auth.*` como mejora visual adicional al control obligatorio en backend.
+  - La API REST usa `SessionAuthentication`, `BasicAuthentication` y `DjangoModelPermissionsOrAnonReadOnly`.
+- **Administracion de grupos y usuarios**:
+  - Modulo web en `/panel/grupos/` (`GrupoListView`, `GrupoDetailView`, `GrupoCreateView`, `GrupoUpdateView`, `GrupoDeleteView`) protegido por `auth.*_group` con `FormularioGrupo` para asignar permisos y usuarios en un solo formulario.
+  - Panel administrativo nativo de Django en `/admin/`.
+  - Comando idempotente `python manage.py configurar_roles` que crea 3 perfiles diferenciados:
+    - `Administradores`: CRUD completo en las 4 entidades + administracion de grupos.
+    - `Docentes`: lectura en las 4 entidades + crear/editar `Curso` e `Inscripcion` (sin eliminar ni administrar grupos).
+    - `Lectores`: solo lectura (`view_*`) en las 4 entidades.
+- **Arquitectura de bases de datos separadas (`motor_django/routers.py`)**:
+  - `default` (`plataforma_cursos_db`): entidades de negocio de la app `cursos`.
+  - `usuarios` (`plataforma_usuarios_db`): `auth`, `sessions`, `contenttypes` y `admin`.
+- **Seguridad y variables de entorno**:
+  - `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS` y credenciales MySQL completamente desacopladas mediante `python-decouple` en `.env`.
+  - `.env` excluido del repositorio mediante `.gitignore`; se entrega `.env.example` como plantilla segura.
+- **Documentacion OpenAPI con `drf-yasg`**:
+  - Swagger UI interactivo en `/swagger/` (integrado con sesiones de Django).
+  - ReDoc navegable en `/redoc/`.
+  - Esquema OpenAPI en `/swagger.json` y `/swagger.yaml`.
+  - Metadatos `openapi.Info`, etiquetas por recurso y descripciones por operacion mediante `@swagger_auto_schema`.
+  - WhiteNoise configurado para servir estaticos de Swagger, ReDoc y Admin incluso con `DEBUG=False`.
 
 ## Requisitos
 
 - Python 3.12 o superior
-- MySQL 8.0 corriendo en local (puerto 3306)
+- MySQL 8.0 en ejecucion local (puerto 3306)
 - Git
 
-Nota: en clases el profe usa `Django==6.1` y `mysqlclient`. Aqui se usa
-`Django==5.2.8` porque es compatible con MySQL 8.0, y `PyMySQL` en vez de
-`mysqlclient` para no compilar en Windows. El codigo es el mismo de clases.
+## Configuracion y ejecucion paso a paso
 
-## Como ejecutar el proyecto
-
-1. Crear la base de datos y el usuario con el script:
+1. **Crear las bases de datos y el usuario en MySQL** ejecutando el script SQL como `root`:
 
 ```sql
--- En MySQL Workbench como root:
 SOURCE scripts/01_crear_base_datos.sql;
 ```
 
-O por consola:
+O desde terminal:
 
-```
+```bash
 mysql -u root -p < scripts/01_crear_base_datos.sql
 ```
 
-2. Crear el ambiente virtual:
+2. **Crear y activar el ambiente virtual**:
 
-```
+```powershell
 python -m venv .venv
+.\.venv\Scripts\Activate
 ```
 
-3. Activar el ambiente virtual:
+3. **Instalar dependencias**:
 
-```
-.venv\Scripts\Activate
-```
-
-4. Instalar las dependencias:
-
-```
+```powershell
 pip install -r requirements.txt
 ```
 
-5. Revisar el archivo `.env` (ya viene listo para la evaluacion).
+4. **Configurar variables de entorno**:
 
-6. Crear y aplicar migraciones:
+Copia `.env.example` a `.env` y asigna una `SECRET_KEY` aleatoria y las credenciales de tu MySQL local:
 
+```powershell
+Copy-Item .env.example .env
 ```
-python manage.py makemigrations
-python manage.py migrate
+
+5. **Aplicar migraciones en ambas bases de datos**:
+
+```powershell
+python manage.py migrate --database=default
+python manage.py migrate --database=usuarios
 ```
 
-7. Ejecutar el servidor:
+6. **Recolectar archivos estaticos** (para Swagger, ReDoc y Admin con `DEBUG=False`):
 
+```powershell
+python manage.py collectstatic --noinput
 ```
+
+7. **Crear grupos, permisos, usuarios de prueba y datos base**:
+
+```powershell
+python manage.py configurar_roles
+```
+
+8. **Iniciar el servidor**:
+
+```powershell
 python manage.py runserver
 ```
 
-8. Abrir en el navegador:
+## Usuarios de prueba (creados por `configurar_roles`)
 
-- Bienvenida (vista publica): http://127.0.0.1:8000/
-- Panel web Eva 3: http://127.0.0.1:8000/panel/instructores/
-- API Eva 2: http://127.0.0.1:8000/cursos/
-- Admin: http://127.0.0.1:8000/admin/
+| Usuario | Contrasena | Grupo | Acceso |
+| :--- | :--- | :--- | :--- |
+| `admin` | `Admin2026!` | `Administradores` (Superusuario) | Acceso total: CRUD completo, grupos, permisos, Admin y API |
+| `docente` | `Docente2026!` | `Docentes` | Lectura general + crear/editar cursos e inscripciones (`403` al eliminar o ver grupos) |
+| `lector` | `Lector2026!` | `Lectores` | Solo lectura en el panel (`403` al crear, editar, eliminar o ver grupos) |
 
-Para probar el 404 personalizado, entrar a una ruta que no existe, por ejemplo
-http://127.0.0.1:8000/ruta-que-no-existe/ (con `DEBUG=False` en el `.env`).
+## Rutas principales
 
-## URLs del CRUD web (Eva 3)
+- Inicio: `http://127.0.0.1:8000/`
+- Login: `http://127.0.0.1:8000/login/`
+- Logout (POST): `http://127.0.0.1:8000/logout/`
+- Registro: `http://127.0.0.1:8000/registro/`
+- Mi sesion (protegida): `http://127.0.0.1:8000/panel/sesion/`
+- Administracion de grupos y permisos: `http://127.0.0.1:8000/panel/grupos/`
+- CRUD Web protegido:
+  - `/panel/instructores/`
+  - `/panel/cursos/`
+  - `/panel/estudiantes/`
+  - `/panel/inscripciones/`
+- API REST:
+  - `/cursos/instructores/`
+  - `/cursos/cursos/`
+  - `/cursos/estudiantes/`
+  - `/cursos/inscripciones/`
+- Documentacion OpenAPI:
+  - Swagger UI: `http://127.0.0.1:8000/swagger/`
+  - ReDoc: `http://127.0.0.1:8000/redoc/`
+  - JSON / YAML: `http://127.0.0.1:8000/swagger.json` y `http://127.0.0.1:8000/swagger.yaml`
+- Django Admin: `http://127.0.0.1:8000/admin/`
 
-Todas bajo `/panel/`:
+## Estructura del proyecto
 
-- Instructores: `/panel/instructores/`, `/panel/instructores/<pk>/`,
-  `/panel/instructores/crear/`, `/panel/instructores/<pk>/editar/`,
-  `/panel/instructores/<pk>/eliminar/`, `/panel/instructores/<pk>/estado/`
-- Cursos: `/panel/cursos/`, `/panel/cursos/<pk>/`,
-  `/panel/cursos/crear/`, `/panel/cursos/<pk>/editar/`,
-  `/panel/cursos/<pk>/eliminar/`, `/panel/cursos/<pk>/estado/`
-- Estudiantes: `/panel/estudiantes/`, `/panel/estudiantes/<pk>/`,
-  `/panel/estudiantes/crear/`, `/panel/estudiantes/<pk>/editar/`,
-  `/panel/estudiantes/<pk>/eliminar/`, `/panel/estudiantes/<pk>/estado/`
-- Inscripciones: `/panel/inscripciones/`, `/panel/inscripciones/<pk>/`,
-  `/panel/inscripciones/crear/`, `/panel/inscripciones/<pk>/editar/`,
-  `/panel/inscripciones/<pk>/eliminar/`, `/panel/inscripciones/<pk>/estado/`
-
-Las rutas `/estado/` son POST con CSRF e invierten `habilitado`
-(borrado logico del paso 20). Las de `/eliminar/` son el borrado fisico
-con confirmacion que exige la rubrica.
-
-## Endpoints de la API (Eva 2, se mantienen)
-
-Todos con CRUD completo: GET (listar y detalle), POST (crear), PUT (reemplazo
-completo), PATCH (cambio parcial) y DELETE (borrar).
-
-- http://127.0.0.1:8000/cursos/instructores/
-- http://127.0.0.1:8000/cursos/cursos/
-- http://127.0.0.1:8000/cursos/estudiantes/
-- http://127.0.0.1:8000/cursos/inscripciones/
-
-## Evidencias (PDF)
-
-El PDF de evidencias debe incluir, cada captura con URL visible en el navegador
-y captura del terminal con la peticion HTTP, ruta y codigo de respuesta:
-
-- ListView, DetailView, CreateView, UpdateView y DeleteView
-- Navegacion entre pantallas, vista publica de bienvenida
-- URLs visibles y registros del servidor
-
-El archivo final (`evidencias_eva3.pdf`) se deja en el repositorio junto a este README.
-
-## Estructura minima pedida
-
-```
+```text
 plataforma_cursos/
   manage.py
   requirements.txt
   README.md
-  .env
   .env.example
-  scripts/01_crear_base_datos.sql
-  motor_django/settings.py
-  motor_django/urls.py
-  cursos/models.py
-  cursos/serializer.py
-  cursos/views.py
-  cursos/urls.py
-  cursos/urls_web.py
-  cursos/forms.py
-  cursos/migrations/
-  cursos/templates/base.html
-  cursos/templates/bienvenida.html
-  cursos/templates/404.html
-  cursos/templates/instructor_list.html
-  cursos/templates/instructor_detail.html
-  cursos/templates/instructor_form.html
-  cursos/templates/instructor_confirm_delete.html
-  cursos/templates/curso_list.html
-  cursos/templates/curso_detail.html
-  cursos/templates/curso_form.html
-  cursos/templates/curso_confirm_delete.html
-  cursos/templates/estudiante_list.html
-  cursos/templates/estudiante_detail.html
-  cursos/templates/estudiante_form.html
-  cursos/templates/estudiante_confirm_delete.html
-  cursos/templates/inscripcion_list.html
-  cursos/templates/inscripcion_detail.html
-  cursos/templates/inscripcion_form.html
-  cursos/templates/inscripcion_confirm_delete.html
+  .gitignore
+  sql.sql
+  scripts/
+    01_crear_base_datos.sql
+  motor_django/
+    __init__.py
+    routers.py
+    settings.py
+    urls.py
+  cursos/
+    admin.py
+    forms.py
+    models.py
+    serializer.py
+    tests.py
+    urls.py
+    urls_web.py
+    views.py
+    management/commands/configurar_roles.py
+    migrations/
+    templates/
+      base.html
+      bienvenida.html
+      403.html
+      404.html
+      sesion_info.html
+      registration/login.html
+      registration/registro.html
+      grupo_*.html
+      instructor_*.html
+      curso_*.html
+      estudiante_*.html
+      inscripcion_*.html
 ```
+
+## Evidencias (PDF)
+
+El PDF de evidencias de la Evaluacion 4 incluye capturas con URL visible, pantalla completa y terminal del servidor con las peticiones HTTP y codigos de respuesta para:
+1. Inicio de sesion exitoso (`/login/` -> `POST 302` -> `/`).
+2. Cierre de sesion exitoso (`/logout/` -> `POST 302` -> `/login/`).
+3. Acceso autorizado a recursos protegidos (`/panel/cursos/`, `/panel/sesion/` -> `GET 200`).
+4. Acceso denegado por permisos insuficientes (usuario `lector` o `docente` intentando crear/eliminar/grupos -> `GET 403`).
+5. Administracion de grupos (`/panel/grupos/` y `/admin/auth/group/`).
+6. Administracion de permisos y asignacion de usuarios en grupos (`/panel/grupos/<pk>/editar/`).
+7. Swagger operativo (`/swagger/` -> `GET 200` + ejecucion de endpoints).
+8. ReDoc operativo (`/redoc/` -> `GET 200`).
